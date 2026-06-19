@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConcertBook — бронирование билетов на концерты</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            padding-top: 76px;
+            color: #1a1a2e;
+        }
+
+        /* ---------- НАВИГАЦИЯ ---------- */
+        .navbar-custom {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #6c5ce7 !important;
+        }
+
+        .navbar-brand i {
+            color: #fd79a8;
+            margin-right: 6px;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: #2d3436 !important;
+            transition: 0.2s;
+            border-radius: 30px;
+            padding: 8px 16px;
+        }
+
+        .nav-link:hover {
+            background: #6c5ce7;
+            color: #fff !important;
+        }
+
+        .nav-link i {
+            margin-right: 6px;
+        }
+
+        .badge-cart {
+            background: #fd79a8;
+            color: #fff;
+            border-radius: 50%;
+            padding: 2px 9px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .btn-login {
+            background: #6c5ce7;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 22px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-login:hover {
+            background: #5a4bd1;
+            color: #fff;
+            transform: scale(1.02);
+        }
+
+        .btn-outline-login {
+            border: 2px solid #6c5ce7;
+            color: #6c5ce7;
+            border-radius: 30px;
+            padding: 6px 20px;
+            font-weight: 600;
+            background: transparent;
+            transition: 0.3s;
+        }
+
+        .btn-outline-login:hover {
+            background: #6c5ce7;
+            color: #fff;
+        }
+
+        /* ---------- СТРАНИЦЫ ---------- */
+        .page {
+            display: none;
+            animation: fadeUp 0.35s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(18px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------- ГЛАВНАЯ: БАННЕР ---------- */
+        .hero-banner {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 50%, #fd79a8 100%);
+            border-radius: 28px;
+            padding: 48px 40px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 32px;
+        }
+
+        .hero-banner::after {
+            content: "🎤";
+            position: absolute;
+            right: 30px;
+            bottom: 10px;
+            font-size: 120px;
+            opacity: 0.15;
+            transform: rotate(-8deg);
+        }
+
+        .hero-banner h1 {
+            font-weight: 700;
+            font-size: 2.8rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-banner .lead {
+            font-weight: 400;
+            opacity: 0.92;
+        }
+
+        .hero-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            border-radius: 40px;
+            padding: 8px 20px;
+            display: inline-block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 12px;
+        }
+
+        /* ---------- КАРТОЧКИ КОНЦЕРТОВ ---------- */
+        .concert-card {
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .concert-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(108, 92, 231, 0.15);
+        }
+
+        .concert-card .card-img-top {
+            height: 180px;
+            object-fit: cover;
+            background: linear-gradient(145deg, #dfe6e9, #b2bec3);
+        }
+
+        .concert-card .card-body {
+            padding: 20px 22px 22px;
+        }
+
+        .concert-card .card-title {
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: 6px;
+        }
+
+        .concert-card .card-text {
+            color: #636e72;
+            font-size: 0.95rem;
+        }
+
+        .concert-card .price-tag {
+            font-weight: 700;
+            color: #6c5ce7;
+            font-size: 1.2rem;
+        }
+
+        .concert-card .badge-date {
+            background: #f1f2f6;
+            color: #2d3436;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+
+        .concert-card .badge-city {
+            background: #fd79a8;
+            color: #fff;
+            font-weight: 500;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+        }
+
+        /* ---------- МЕНЮ КОНЦЕРТА (билеты) ---------- */
+        .ticket-card {
+            border: none;
+            border-radius: 20px;
+            background: #fff;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+            transition: 0.25s;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            border-left: 5px solid #6c5ce7;
+        }
+
+        .ticket-card:hover {
+            box-shadow: 0 12px 32px rgba(108, 92, 231, 0.10);
+        }
+
+        .ticket-card .ticket-price {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #6c5ce7;
+        }
+
+        .btn-buy {
+            background: #6c5ce7;
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 26px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-buy:hover {
+            background: #5a4bd1;
+            transform: scale(1.02);
+            color: #fff;
+        }
+
+        .btn-buy-outline {
+            background: transparent;
+            border: 2px solid #6c5ce7;
+            color: #6c5ce7;
+            border-radius: 40px;
+            padding: 6px 22px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-buy-outline:hover {
+            background: #6c5ce7;
+            color: #fff;
+        }
+
+        /* ---------- КОРЗИНА ---------- */
+        .cart-item {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            border: 1px solid #f1f2f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .cart-item .item-name {
+            font-weight: 600;
+        }
+
+        .cart-total-box {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px 28px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+
+        .btn-checkout {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            border: none;
+            border-radius: 40px;
+            padding: 12px 32px;
+            font-weight: 700;
+            color: #fff;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .btn-checkout:hover {
+            transform: scale(1.01);
+            box-shadow: 0 12px 28px rgba(108, 92, 231, 0.3);
+            color: #fff;
+        }
+
+        /* ---------- ОФОРМЛЕНИЕ ---------- */
+        .checkout-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 30px 32px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+        }
+
+        /* ---------- ЗАКАЗЫ ---------- */
+        .order-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            border-left: 6px solid #6c5ce7;
+        }
+
+        .status-confirmed {
+            color: #00b894;
+            font-weight: 600;
+        }
+        .status-pending {
+            color: #fdcb6e;
+            font-weight: 600;
+        }
+        .status-cancelled {
+            color: #b2bec3;
+            font-weight: 600;
+        }
+
+        /* ---------- ПРОФИЛЬ ---------- */
+        .profile-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 30px 32px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+        }
+
+        .profile-card .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6c5ce7, #fd79a8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            color: #fff;
+            margin-bottom: 16px;
+        }
+
+        .address-list li {
+            background: #f8f9fa;
+            padding: 8px 16px;
+            border-radius: 30px;
+            display: inline-block;
+            margin: 4px 6px 4px 0;
+            font-size: 0.9rem;
+        }
+
+        /* ---------- АВТОРИЗАЦИЯ ---------- */
+        .auth-card {
+            border: none;
+            border-radius: 28px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+            padding: 8px 0;
+        }
+
+        .auth-card .card-body {
+            padding: 36px 32px;
+        }
+
+        .auth-card .form-control {
+            border-radius: 40px;
+            padding: 12px 20px;
+            border: 1px solid #dfe6e9;
+            font-size: 0.95rem;
+        }
+
+        .auth-card .form-control:focus {
+            border-color: #6c5ce7;
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.15);
+        }
+
+        .auth-card .btn-auth {
+            background: #6c5ce7;
+            border: none;
+            border-radius: 40px;
+            padding: 12px;
+            font-weight: 700;
+            color: #fff;
+            transition: 0.3s;
+        }
+
+        .auth-card .btn-auth:hover {
+            background: #5a4bd1;
+            transform: scale(1.01);
+        }
+
+        /* ---------- ФУТЕР ---------- */
+        .footer {
+            margin-top: 60px;
+            background: #fff;
+            padding: 28px 0;
+            border-top: 1px solid #f1f2f6;
+            text-align: center;
+            color: #b2bec3;
+            font-size: 0.9rem;
+        }
+
+        /* ---------- АДАПТИВ ---------- */
+        @media (max-width: 576px) {
+            .hero-banner {
+                padding: 28px 20px;
+            }
+            .hero-banner h1 {
+                font-size: 1.8rem;
+            }
+            .hero-banner::after {
+                font-size: 70px;
+                right: 10px;
+                bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== НАВИГАЦИЯ ========== -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="showPage('main')">
+                <i class="fas fa-ticket-alt"></i> ConcertBook
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('main')"><i class="fas fa-music"></i> Афиша</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('cart')"><i class="fas fa-shopping-cart"></i> Корзина <span class="badge-cart" id="cartCount">0</span></a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('orders')"><i class="fas fa-list-ul"></i> Заказы</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('profile')"><i class="fas fa-user"></i> Профиль</a></li>
+                    <li class="nav-item ms-2" id="authNav">
+                        <a class="btn-login" href="#" onclick="showPage('login')"><i class="fas fa-sign-in-alt me-1"></i> Вход</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== ОСНОВНОЙ КОНТЕЙНЕР ========== -->
+    <div class="container">
+
+        <!-- ===== ГЛАВНАЯ ===== -->
+        <div id="page-main" class="page active">
+            <div class="hero-banner">
+                <div>
+                    <h1>🎶 Билеты на лучшие концерты</h1>
+                    <p class="lead">Выбери своё событие и забронируй места за 2 минуты</p>
+                    <span class="hero-badge"><i class="fas fa-gift me-2"></i>Скидка 15% на первый заказ по промокоду <strong>CONCERT15</strong></span>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6 mx-auto">
+                    <div class="input-group shadow-sm rounded-pill overflow-hidden">
+                        <span class="input-group-text bg-white border-0"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" id="searchInput" class="form-control border-0 py-2" placeholder="Поиск концерта, исполнителя или города..." oninput="filterConcerts()">
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="mb-3 fw-bold"><i class="fas fa-calendar-alt me-2 text-primary" style="color:#6c5ce7;"></i>Ближайшие события</h2>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="concertList"></div>
+        </div>
+
+        <!-- ===== КОНЦЕРТ (детали + билеты) ===== -->
+        <div id="page-concert" class="page">
+            <button class="btn btn-outline-login mb-4" onclick="showPage('main')"><i class="fas fa-arrow-left me-2"></i>Назад к афише</button>
+            <div class="d-flex align-items-center gap-3 flex-wrap mb-3">
+                <h2 id="concertName" class="fw-bold mb-0"></h2>
+                <span class="badge-city" id="concertCityBadge">Город</span>
+            </div>
+            <p id="concertDate" class="text-muted"><i class="far fa-calendar-alt me-2"></i></p>
+            <p id="concertVenue" class="text-muted"><i class="fas fa-map-pin me-2"></i></p>
+            <hr>
+            <h5 class="fw-bold mb-3"><i class="fas fa-ticket me-2" style="color:#6c5ce7;"></i>Доступные билеты</h5>
+            <div id="ticketList"></div>
+        </div>
+
+        <!-- ===== КОРЗИНА ===== -->
+        <div id="page-cart" class="page">
+            <h2 class="fw-bold"><i class="fas fa-shopping-cart me-2" style="color:#6c5ce7;"></i>Корзина</h2>
+            <div id="cartItems"></div>
+            <div class="cart-total-box mt-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Итого:</h5>
+                    <h4 class="text-primary fw-bold" id="totalPrice">0 ₽</h4>
+                </div>
+                <button class="btn-checkout mt-3" onclick="goToCheckout()"><i class="fas fa-credit-card me-2"></i>Перейти к оформлению</button>
+            </div>
+        </div>
+
+        <!-- ===== ОФОРМЛЕНИЕ ===== -->
+        <div id="page-checkout" class="page">
+            <button class="btn btn-outline-login mb-4" onclick="showPage('cart')"><i class="fas fa-arrow-left me-2"></i>Назад</button>
+            <div class="checkout-card">
+                <h3 class="fw-bold mb-4"><i class="fas fa-pen-alt me-2" style="color:#6c5ce7;"></i>Оформление заказа</h3>
+                <form id="checkoutForm" onsubmit="submitOrder(event)">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Адрес доставки билетов</label>
+                        <input type="text" class="form-control" id="addressInput" placeholder="ул. Пушкина, д. 10, кв. 5" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Способ оплаты</label>
+                        <select class="form-select" id="paymentSelect">
+                            <option value="Карта онлайн">Карта онлайн</option>
+                            <option value="Наличные курьеру">Наличные курьеру</option>
+                            <option value="СБП">СБП</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Комментарий</label>
+                        <textarea class="form-control" id="commentInput" rows="2" placeholder="Пожелания по доставке..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-checkout"><i class="fas fa-check-circle me-2"></i>Подтвердить заказ</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ===== ЗАКАЗЫ ===== -->
+        <div id="page-orders" class="page">
+            <h2 class="fw-bold"><i class="fas fa-list-ul me-2" style="color:#6c5ce7;"></i>Мои заказы</h2>
+            <div id="ordersList"></div>
+        </div>
+
+        <!-- ===== ПРОФИЛЬ ===== -->
+        <div id="page-profile" class="page">
+            <h2 class="fw-bold"><i class="fas fa-user me-2" style="color:#6c5ce7;"></i>Личный кабинет</h2>
+            <div class="profile-card" id="profileInfo">
+                <div class="avatar"><i class="fas fa-user"></i></div>
+                <h5 class="fw-bold"><span id="userName">Гость</span></h5>
+                <p class="text-muted"><span id="userEmail">не указан</span></p>
+                <p><strong>Бонусный баланс:</strong> <span id="userBonus" class="text-primary fw-bold">0</span> ₽</p>
+                <button class="btn btn-outline-login mt-2" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i>Выйти</button>
+            </div>
+            <div class="profile-card mt-4">
+                <h5 class="fw-bold"><i class="fas fa-home me-2" style="color:#6c5ce7;"></i>Сохранённые адреса</h5>
+                <div id="addressList" class="address-list"></div>
+                <button class="btn btn-buy-outline mt-3" onclick="addAddress()"><i class="fas fa-plus me-2"></i>Добавить адрес</button>
+            </div>
+        </div>
+
+        <!-- ===== ВХОД ===== -->
+        <div id="page-login" class="page">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="auth-card card">
+                        <div class="card-body">
+                            <h3 class="card-title text-center fw-bold"><i class="fas fa-sign-in-alt me-2" style="color:#6c5ce7;"></i>Вход</h3>
+                            <form id="loginForm" onsubmit="login(event)">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Email</label>
+                                    <input type="email" class="form-control" id="loginEmail" value="ivan@mail.ru" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Пароль</label>
+                                    <input type="password" class="form-control" id="loginPassword" value="123" required>
+                                </div>
+                                <button type="submit" class="btn-auth w-100"><i class="fas fa-arrow-right-to-bracket me-2"></i>Войти</button>
+                            </form>
+                            <hr>
+                            <p class="text-center">Нет аккаунта? <a href="#" onclick="showRegister()" class="fw-bold" style="color:#6c5ce7;">Зарегистрироваться</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== РЕГИСТРАЦИЯ ===== -->
+        <div id="page-register" class="page">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="auth-card card">
+                        <div class="card-body">
+                            <h3 class="card-title text-center fw-bold"><i class="fas fa-user-plus me-2" style="color:#6c5ce7;"></i>Регистрация</h3>
+                            <form id="registerForm" onsubmit="register(event)">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">ФИО</label>
+                                    <input type="text" class="form-control" id="regName" placeholder="Иванов Иван" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Телефон</label>
+                                    <input type="text" class="form-control" id="regPhone" placeholder="+7 999 111 22 33" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Email</label>
+                                    <input type="email" class="form-control" id="regEmail" placeholder="ivan@mail.ru" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Адрес</label>
+                                    <input type="text" class="form-control" id="regAddress" placeholder="ул. Ленина 10">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Пароль</label>
+                                    <input type="password" class="form-control" id="regPassword" required>
+                                </div>
+                                <button type="submit" class="btn-auth w-100"><i class="fas fa-user-check me-2"></i>Зарегистрироваться</button>
+                            </form>
+                            <hr>
+                            <p class="text-center">Уже есть аккаунт? <a href="#" onclick="showPage('login')" class="fw-bold" style="color:#6c5ce7;">Войти</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- /container -->
+
+    <!-- ===== ФУТЕР ===== -->
+    <div class="footer">
+        <div class="container">
+            <p class="text-muted mb-0">© 2026 ConcertBook. Все билеты настоящие. 🎵</p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ============================== JS ============================== -->
+    <script>
+        // =============== ДАННЫЕ ===============
+        const concertsData = [
+            { id: 1, name: 'Imagine Dragons', city: 'Москва', venue: 'СК «Олимпийский»', date: '15 июля 2026, 20:00', image: '🎸', price_from: 3200 },
+            { id: 2, name: 'Любэ', city: 'Санкт-Петербург', venue: 'Ледовый дворец', date: '22 августа 2026, 19:30', image: '🎤', price_from: 1800 },
+            { id: 3, name: 'Rammstein', city: 'Казань', venue: 'Стадион «Казань Арена»', date: '5 сентября 2026, 21:00', image: '🔥', price_from: 5400 },
+            { id: 4, name: 'Zivert', city: 'Екатеринбург', venue: 'ДИВС', date: '12 октября 2026, 20:00', image: '✨', price_from: 2200 },
+            { id: 5, name: 'Green Day', city: 'Москва', venue: 'ВТБ Арена', date: '28 ноября 2026, 19:00', image: '🎸', price_from: 4800 },
+            { id: 6, name: 'Макс Корж', city: 'Новосибирск', venue: 'Локомотив-Арена', date: '3 декабря 2026, 20:30', image: '🎤', price_from: 2500 }
+        ];
+
+        const ticketsData = [
+            // Imagine Dragons (id=1)
+            { id: 101, concert_id: 1, name: 'VIP-ложа', description: 'Лучший обзор + фуршет', price: 12000, available: 20 },
+            { id: 102, concert_id: 1, name: 'Партер', description: 'Центральный сектор', price: 6200, available: 45 },
+            { id: 103, concert_id: 1, name: 'Трибуна', description: 'Верхний ярус', price: 3200, available: 80 },
+            // Любэ (id=2)
+            { id: 201, concert_id: 2, name: 'Партер', description: 'Близко к сцене', price: 3800, available: 30 },
+            { id: 202, concert_id: 2, name: 'Балкон', description: 'Хороший обзор', price: 1800, available: 60 },
+            // Rammstein (id=3)
+            { id: 301, concert_id: 3, name: 'Fan-Pit', description: 'Стоячая зона у сцены', price: 8400, available: 25 },
+            { id: 302, concert_id: 3, name: 'Трибуна A', description: 'Центральная', price: 5400, available: 40 },
+            // Zivert (id=4)
+            { id: 401, concert_id: 4, name: 'VIP', description: 'Отдельный вход + напитки', price: 5000, available: 15 },
+            { id: 402, concert_id: 4, name: 'Стандарт', description: 'Основной зал', price: 2200, available: 70 },
+            // Green Day (id=5)
+            { id: 501, concert_id: 5, name: 'Золотой партер', description: 'Первые ряды', price: 7800, available: 18 },
+            { id: 502, concert_id: 5, name: 'Серебряный партер', description: 'Средний сектор', price: 4800, available: 55 },
+            // Макс Корж (id=6)
+            { id: 601, concert_id: 6, name: 'Танцпол', description: 'Стоячая зона', price: 3500, available: 40 },
+            { id: 602, concert_id: 6, name: 'Трибуна', description: 'Сидячие места', price: 2500, available: 65 }
+        ];
+
+        // =============== СОСТОЯНИЕ ===============
+        let currentUser = JSON.parse(localStorage.getItem('concertUser')) || null;
+        let cart = JSON.parse(localStorage.getItem('concertCart')) || [];
+        let orders = JSON.parse(localStorage.getItem('concertOrders')) || [];
+
+        // =============== ВСПОМОГАТЕЛЬНЫЕ ===============
+        function saveState() {
+            localStorage.setItem('concertUser', JSON.stringify(currentUser));
+            localStorage.setItem('concertCart', JSON.stringify(cart));
+            localStorage.setItem('concertOrders', JSON.stringify(orders));
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        function formatPrice(p) {
+            return p.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+        }
+
+        // =============== НАВИГАЦИЯ ===============
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            if (page === 'cart') renderCart();
+            if (page === 'orders') renderOrders();
+            if (page === 'profile') renderProfile();
+            if (page === 'main') renderConcerts();
+        }
+
+        // =============== ГЛАВНАЯ ===============
+        function renderConcerts(filter = '') {
+            const container = document.getElementById('concertList');
+            container.innerHTML = '';
+            const filtered = concertsData.filter(c =>
+                c.name.toLowerCase().includes(filter.toLowerCase()) ||
+                c.city.toLowerCase().includes(filter.toLowerCase()) ||
+                c.venue.toLowerCase().includes(filter.toLowerCase())
+            );
+            filtered.forEach(c => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                col.innerHTML = `
+                    <div class="concert-card card" onclick="openConcert(${c.id})">
+                        <div class="card-img-top d-flex align-items-center justify-content-center" style="font-size:4rem; background: linear-gradient(145deg, #e0e7ff, #c3d0f0);">
+                            ${c.image}
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h5 class="card-title">${c.name}</h5>
+                                <span class="badge-city">${c.city}</span>
+                            </div>
+                            <p class="card-text"><i class="far fa-calendar-alt me-1"></i> ${c.date}</p>
+                            <p class="card-text"><i class="fas fa-map-marker-alt me-1"></i> ${c.venue}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <span class="price-tag">от ${formatPrice(c.price_from)}</span>
+                                <span class="badge-date"><i class="fas fa-ticket me-1"></i> билеты</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        function filterConcerts() {
+            const val = document.getElementById('searchInput').value;
+            renderConcerts(val);
+        }
+
+        // =============== ОТКРЫТЬ КОНЦЕРТ ===============
+        function openConcert(id) {
+            const concert = concertsData.find(c => c.id === id);
+            if (!concert) return;
+            document.getElementById('concertName').textContent = concert.image + ' ' + concert.name;
+            document.getElementById('concertCityBadge').textContent = concert.city;
+            document.getElementById('concertDate').innerHTML = `<i class="far fa-calendar-alt me-2"></i>${concert.date}`;
+            document.getElementById('concertVenue').innerHTML = `<i class="fas fa-map-pin me-2"></i>${concert.venue}`;
+
+            const ticketContainer = document.getElementById('ticketList');
+            ticketContainer.innerHTML = '';
+            const tickets = ticketsData.filter(t => t.concert_id === id);
+            tickets.forEach(t => {
+                const div = document.createElement('div');
+                div.className = 'ticket-card d-flex flex-wrap justify-content-between align-items-center';
+                div.innerHTML = `
+                    <div>
+                        <strong>${t.name}</strong>
+                        <p class="text-muted mb-0 small">${t.description} · Осталось ${t.available} шт.</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mt-2 mt-sm-0">
+                        <span class="ticket-price">${formatPrice(t.price)}</span>
+                        <button class="btn-buy" onclick="addToCart(${t.id}, '${t.name} (${concert.name})', ${t.price})"><i class="fas fa-plus me-1"></i>В корзину</button>
+                    </div>
+                `;
+                ticketContainer.appendChild(div);
+            });
+            showPage('concert');
+        }
+
+        // =============== КОРЗИНА ===============
+        function addToCart(ticketId, name, price) {
+            const existing = cart.find(item => item.id === ticketId);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ id: ticketId, name, price, quantity: 1 });
+            }
+            saveState();
+            updateCartCount();
+            // лёгкий фидбек
+            const btn = document.querySelector(`[onclick*="addToCart(${ticketId},"]`);
+            if (btn) {
+                btn.innerHTML = '<i class="fas fa-check me-1"></i>Добавлено';
+                btn.style.background = '#00b894';
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="fas fa-plus me-1"></i>В корзину';
+                    btn.style.background = '#6c5ce7';
+                }, 900);
+            }
+        }
+
+        function removeFromCart(ticketId) {
+            cart = cart.filter(item => item.id !== ticketId);
+            saveState();
+            renderCart();
+            updateCartCount();
+        }
+
+        function changeQuantity(ticketId, delta) {
+            const item = cart.find(i => i.id === ticketId);
+            if (!item) return;
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                removeFromCart(ticketId);
+            } else {
+                saveState();
+                renderCart();
+                updateCartCount();
+            }
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            const totalEl = document.getElementById('totalPrice');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-shopping-cart" style="font-size:3rem; color:#dfe6e9;"></i>
+                        <p class="mt-3 text-muted">Корзина пуста. Добавьте билеты!</p>
+                    </div>
+                `;
+                totalEl.textContent = '0 ₽';
+                return;
+            }
+            let html = '';
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+                html += `
+                    <div class="cart-item">
+                        <div>
+                            <span class="item-name">${item.name}</span>
+                            <span class="text-muted ms-2">${formatPrice(item.price)}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="changeQuantity(${item.id}, -1)">−</button>
+                            <span class="fw-bold" style="min-width:28px; text-align:center;">${item.quantity}</span>
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="changeQuantity(${item.id}, 1)">+</button>
+                            <button class="btn btn-outline-danger btn-sm rounded-pill" onclick="removeFromCart(${item.id})"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            totalEl.textContent = formatPrice(total);
+        }
+
+        function goToCheckout() {
+            if (cart.length === 0) {
+                alert('Корзина пуста! Добавьте билеты.');
+                return;
+            }
+            showPage('checkout');
+        }
+
+        // =============== ОФОРМЛЕНИЕ ===============
+        function submitOrder(e) {
+            e.preventDefault();
+            if (!currentUser) {
+                alert('Пожалуйста, войдите в аккаунт');
+                showPage('login');
+                return;
+            }
+            const address = document.getElementById('addressInput').value.trim();
+            if (!address) {
+                alert('Введите адрес доставки');
+                return;
+            }
+            const payment = document.getElementById('paymentSelect').value;
+            const comment = document.getElementById('commentInput').value.trim();
+            const total = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+            const order = {
+                id: Date.now(),
+                customer: currentUser.name,
+                address: address,
+                payment: payment,
+                comment: comment,
+                total: total,
+                items: JSON.parse(JSON.stringify(cart)),
+                status: 'Подтверждён',
+                date: new Date().toLocaleString()
+            };
+            orders.unshift(order);
+            // начисляем бонус 5% от суммы
+            if (currentUser) {
+                currentUser.bonus = (currentUser.bonus || 0) + Math.round(total * 0.05);
+                saveState();
+            }
+            cart = [];
+            saveState();
+            updateCartCount();
+            alert('✅ Заказ оформлен! Номер: #' + order.id);
+            showPage('orders');
+            renderOrders();
+            document.getElementById('checkoutForm').reset();
+        }
+
+        // =============== ЗАКАЗЫ ===============
+        function renderOrders() {
+            const container = document.getElementById('ordersList');
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-ticket" style="font-size:3rem; color:#dfe6e9;"></i>
+                        <p class="mt-3 text-muted">У вас пока нет заказов</p>
+                    </div>
+                `;
+                return;
+            }
+            let html = '';
+            orders.forEach(o => {
+                const statusClass = o.status === 'Доставлен' ? 'status-confirmed' : (o.status === 'Отменён' ? 'status-cancelled' : 'status-pending');
+                html += `
+                    <div class="order-card">
+                        <div class="d-flex flex-wrap justify-content-between">
+                            <h5 class="fw-bold">Заказ #${o.id}</h5>
+                            <span class="${statusClass}">${o.status}</span>
+                        </div>
+                        <p class="text-muted small">${o.date}</p>
+                        <p><strong>Сумма:</strong> ${formatPrice(o.total)}</p>
+                        <p><strong>Адрес:</strong> ${o.address}</p>
+                        <p><strong>Билеты:</strong> ${o.items.map(i => i.name + ' ×' + i.quantity).join(', ')}</p>
+                        <button class="btn btn-buy-outline btn-sm" onclick="repeatOrder(${o.id})"><i class="fas fa-redo me-1"></i>Повторить</button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function repeatOrder(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            order.items.forEach(item => {
+                addToCart(item.id, item.name, item.price);
+            });
+            showPage('cart');
+        }
+
+        // =============== ПРОФИЛЬ ===============
+        function renderProfile() {
+            if (!currentUser) {
+                document.getElementById('userName').textContent = 'Гость';
+                document.getElementById('userEmail').textContent = 'не указан';
+                document.getElementById('userBonus').textContent = '0';
+                document.getElementById('addressList').innerHTML = '';
+                return;
+            }
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userEmail').textContent = currentUser.email;
+            document.getElementById('userBonus').textContent = currentUser.bonus || 0;
+            const addrList = document.getElementById('addressList');
+            addrList.innerHTML = '';
+            (currentUser.addresses || []).forEach(addr => {
+                const span = document.createElement('span');
+                span.className = 'address-list-item';
+                span.textContent = addr;
+                addrList.appendChild(span);
+            });
+        }
+
+        function addAddress() {
+            if (!currentUser) {
+                alert('Войдите в аккаунт');
+                return;
+            }
+            const addr = prompt('Введите новый адрес:');
+            if (addr && addr.trim()) {
+                if (!currentUser.addresses) currentUser.addresses = [];
+                currentUser.addresses.push(addr.trim());
+                saveState();
+                renderProfile();
+            }
+        }
+
+        // =============== АВТОРИЗАЦИЯ ===============
+        function login(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const users = JSON.parse(localStorage.getItem('concertUsers')) || [];
+            let user = users.find(u => u.email === email && u.password === password);
+            if (!user) {
+                if (email === 'ivan@mail.ru' && password === '123') {
+                    user = { name: 'Иванов Иван', email: 'ivan@mail.ru', bonus: 280, addresses: ['ул. Центральная 12'] };
+                } else {
+                    alert('Неверный email или пароль');
+                    return;
+                }
+            }
+            currentUser = user;
+            saveState();
+            document.getElementById('authNav').innerHTML = `
+                <span class="me-2 fw-semibold" style="color:#2d3436;">${user.name}</span>
+                <button class="btn-outline-login" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Выйти</button>
+            `;
+            showPage('main');
+            renderConcerts();
+            updateCartCount();
+        }
+
+        function register(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const address = document.getElementById('regAddress').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            if (!name || !email || !password) {
+                alert('Заполните все обязательные поля');
+                return;
+            }
+            const users = JSON.parse(localStorage.getItem('concertUsers')) || [];
+            if (users.find(u => u.email === email)) {
+                alert('Пользователь с таким email уже существует');
+                return;
+            }
+            const newUser = { name, email, phone, password, bonus: 0, addresses: address ? [address] : [] };
+            users.push(newUser);
+            localStorage.setItem('concertUsers', JSON.stringify(users));
+            currentUser = newUser;
+            saveState();
+            document.getElementById('authNav').innerHTML = `
+                <span class="me-2 fw-semibold" style="color:#2d3436;">${name}</span>
+                <button class="btn-outline-login" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Выйти</button>
+            `;
+            showPage('main');
+            renderConcerts();
+            updateCartCount();
+            alert('✅ Регистрация успешна!');
+        }
+
+        function showRegister() {
+            showPage('register');
+        }
+
+        function logout() {
+            if (confirm('Выйти из аккаунта?')) {
+                currentUser = null;
+                saveState();
+                document.getElementById('authNav').innerHTML = `<a class="btn-login" href="#" onclick="showPage('login')"><i class="fas fa-sign-in-alt me-1"></i>Вход</a>`;
+                showPage('main');
+                renderConcerts();
+                renderProfile();
+                updateCartCount();
+            }
+        }
+
+        // =============== ИНИЦИАЛИЗАЦИЯ ===============
+        function init() {
+            if (currentUser) {
+                document.getElementById('authNav').innerHTML = `
+                    <span class="me-2 fw-semibold" style="color:#2d3436;">${currentUser.name}</span>
+                    <button class="btn-outline-login" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Выйти</button>
+                `;
+            }
+            renderConcerts();
+            updateCartCount();
+            renderProfile();
+            showPage('main');
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>
